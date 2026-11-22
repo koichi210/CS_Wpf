@@ -1,0 +1,175 @@
+<Window x:Class="Calculator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Calculator" Icon="Calculator.ico"
+        Width="600" Height="560" MinWidth="340" MinHeight="480"
+        Background="#FF1E1B2E" Focusable="True"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewTextInput="Window_PreviewTextInput">
+    <Window.Resources>
+        <!-- 電卓のボタン共通。キーボード操作を窓で受けるため、ボタンはフォーカスを取らない(Enter でボタンが押されてしまうのを防ぐ) -->
+        <Style x:Key="CalcButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="#FFF4F0FF" />
+            <Setter Property="Background" Value="#FF3A3550" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.65" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#FF6E6880" />
+                                <Setter TargetName="border" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NumberButton" TargetType="Button" BasedOn="{StaticResource CalcButton}">
+            <Setter Property="Background" Value="#FF4A4466" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="FunctionButton" TargetType="Button" BasedOn="{StaticResource CalcButton}">
+            <Setter Property="Background" Value="#FF2F2A44" />
+            <Setter Property="FontSize" Value="17" />
+        </Style>
+        <Style x:Key="EqualsButton" TargetType="Button" BasedOn="{StaticResource CalcButton}">
+            <Setter Property="Background" Value="#FFFF6FB5" />
+            <Setter Property="Foreground" Value="#FF1E1B2E" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style x:Key="MemoryButton" TargetType="Button" BasedOn="{StaticResource CalcButton}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="HistoryButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="Transparent" CornerRadius="6" Padding="8,6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF2F2A44" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="320" />
+            <ColumnDefinition x:Name="column_History" Width="230" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左: 電卓本体 -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" x:Name="textBlock_Expression" Text="" Foreground="#FFA79FC2" FontSize="15"
+                       HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="4,4,8,0" MinHeight="20"
+                       ToolTip="計算中の式" />
+            <Viewbox Grid.Row="1" StretchDirection="DownOnly" HorizontalAlignment="Right" Height="64" Margin="4,0,8,4">
+                <TextBlock x:Name="textBlock_Display" Text="0" Foreground="White" FontSize="46" FontWeight="SemiBold"
+                           ToolTip="Ctrl+C でコピー、Ctrl+V で貼り付けできるよ" />
+            </Viewbox>
+
+            <Grid Grid.Row="2" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" x:Name="button_MemoryClear" Content="MC" Tag="MemoryClear" Style="{StaticResource MemoryButton}" Click="CommandButton_Click" Height="32" ToolTip="メモリーを消す (Ctrl+L)" />
+                <Button Grid.Column="1" x:Name="button_MemoryRecall" Content="MR" Tag="MemoryRecall" Style="{StaticResource MemoryButton}" Click="CommandButton_Click" Height="32" ToolTip="メモリーの値を呼び出す (Ctrl+R)" />
+                <Button Grid.Column="2" x:Name="button_MemoryAdd" Content="M+" Tag="MemoryAdd" Style="{StaticResource MemoryButton}" Click="CommandButton_Click" Height="32" ToolTip="表示中の値をメモリーに足す (Ctrl+P)" />
+                <Button Grid.Column="3" x:Name="button_MemorySubtract" Content="M−" Tag="MemorySubtract" Style="{StaticResource MemoryButton}" Click="CommandButton_Click" Height="32" ToolTip="表示中の値をメモリーから引く (Ctrl+Q)" />
+                <Button Grid.Column="4" x:Name="button_MemoryStore" Content="MS" Tag="MemoryStore" Style="{StaticResource MemoryButton}" Click="CommandButton_Click" Height="32" ToolTip="表示中の値をメモリーに入れる (Ctrl+M)" />
+            </Grid>
+
+            <UniformGrid Grid.Row="3" x:Name="grid_Keys" Rows="6" Columns="4">
+                <Button Content="%" Tag="Percent" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="パーセント (%)" />
+                <Button Content="CE" Tag="ClearEntry" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="入力中の値だけ消す (Delete)" />
+                <Button Content="C" Tag="Clear" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="全部消す (Esc)" />
+                <Button Content="⌫" Tag="Backspace" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="1文字消す (BackSpace)" />
+
+                <Button Content="1/x" Tag="Reciprocal" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="逆数 (R)" />
+                <Button Content="x²" Tag="Square" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="2乗 (Q)" />
+                <Button Content="√x" Tag="SquareRoot" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="平方根 (@)" />
+                <Button Content="÷" Tag="Divide" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="割り算 (/)" />
+
+                <Button Content="7" Tag="Digit7" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="8" Tag="Digit8" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="9" Tag="Digit9" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="×" Tag="Multiply" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="掛け算 (*)" />
+
+                <Button Content="4" Tag="Digit4" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="5" Tag="Digit5" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="6" Tag="Digit6" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="−" Tag="Subtract" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="引き算 (-)" />
+
+                <Button Content="1" Tag="Digit1" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="2" Tag="Digit2" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="3" Tag="Digit3" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="+" Tag="Add" Style="{StaticResource FunctionButton}" Click="CommandButton_Click" ToolTip="足し算 (+)" />
+
+                <Button Content="±" Tag="Negate" Style="{StaticResource NumberButton}" Click="CommandButton_Click" ToolTip="符号を反転 (F9)" />
+                <Button Content="0" Tag="Digit0" Style="{StaticResource NumberButton}" Click="CommandButton_Click" />
+                <Button Content="." Tag="DecimalPoint" Style="{StaticResource NumberButton}" Click="CommandButton_Click" ToolTip="小数点 (.)" />
+                <Button Content="=" Tag="Equals" Style="{StaticResource EqualsButton}" Click="CommandButton_Click" ToolTip="計算する (Enter / =)" />
+            </UniformGrid>
+        </Grid>
+
+        <!-- 右: 計算履歴。クリックするとその答えを呼び戻す -->
+        <Grid Grid.Column="1" Margin="10,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="履歴" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="8,6,0,6" />
+            <TextBlock Grid.Row="1" x:Name="textBlock_HistoryEmpty" Text="まだ履歴はないよ" Foreground="#FFA79FC2" Margin="8,4,0,0" />
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl x:Name="itemsControl_History" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource HistoryButton}" Click="HistoryButton_Click" ToolTip="クリックするとこの答えを呼び戻すよ">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Expression}" Foreground="#FFA79FC2" FontSize="13" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right" />
+                                    <TextBlock Text="{Binding ResultText}" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Button Grid.Row="2" x:Name="button_ClearHistory" Content="履歴を消す" Style="{StaticResource MemoryButton}" Height="30" Width="100"
+                    HorizontalAlignment="Right" Click="button_ClearHistory_Click" ToolTip="計算履歴を全部消す" />
+        </Grid>
+    </Grid>
+</Window>
