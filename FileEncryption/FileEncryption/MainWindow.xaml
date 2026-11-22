@@ -1,0 +1,79 @@
+<Window x:Class="FileEncryption.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FileEncryption" Icon="FileEncryption.ico"
+        Width="720" Height="640" MinWidth="560" MinHeight="520"
+        AllowDrop="True" PreviewDragEnter="Window_PreviewDragOver" PreviewDragOver="Window_PreviewDragOver" PreviewDrop="Window_PreviewDrop"
+        Closing="Window_Closing">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="80" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" MinHeight="100" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Margin="0,0,0,4"
+                   Text="対象: ファイルやフォルダをここへドラッグ＆ドロップ(複数可。フォルダはサブフォルダも含めて中のファイル全部)" TextWrapping="Wrap" />
+        <ListBox Grid.Row="1" x:Name="listBox_Targets" SelectionMode="Extended"
+                 ToolTip="暗号化したファイルは「元の名前.拡張子.enc」、復号したファイルは .enc を外した名前で、元ファイルと同じフォルダにできる" ToolTipService.ShowDuration="15000" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6,0,0">
+            <Button x:Name="button_AddFiles" Content="ファイルを追加..." Width="110" Height="23" Click="button_AddFiles_Click" />
+            <Button x:Name="button_RemoveSelected" Content="選択したものを外す" Width="120" Height="23" Margin="6,0,0,0" Click="button_RemoveSelected_Click" />
+            <Button x:Name="button_ClearTargets" Content="全部外す" Width="80" Height="23" Margin="6,0,0,0" Click="button_ClearTargets_Click" />
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="パスワード" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <PasswordBox Grid.Row="0" Grid.Column="1" x:Name="passwordBox_Password" Height="23" VerticalContentAlignment="Center" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="textBox_Password" Height="23" VerticalContentAlignment="Center" Visibility="Collapsed" />
+            <CheckBox Grid.Row="0" Grid.Column="2" x:Name="checkBox_ShowPassword" Content="パスワードを表示" VerticalAlignment="Center" Margin="10,0,0,0"
+                      Checked="checkBox_ShowPassword_Changed" Unchecked="checkBox_ShowPassword_Changed" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="確認" VerticalAlignment="Center" Margin="0,6,8,0" />
+            <PasswordBox Grid.Row="1" Grid.Column="1" x:Name="passwordBox_Confirm" Height="23" Margin="0,6,0,0" VerticalContentAlignment="Center"
+                         ToolTip="暗号化のときだけ使う(打ち間違い防止)。復号のときは空でよい" ToolTipService.ShowDuration="15000" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="textBox_Confirm" Height="23" Margin="0,6,0,0" VerticalContentAlignment="Center" Visibility="Collapsed"
+                     ToolTip="暗号化のときだけ使う(打ち間違い防止)。復号のときは空でよい" ToolTipService.ShowDuration="15000" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="(暗号化のときだけ)" VerticalAlignment="Center" Margin="10,6,0,0" Foreground="Gray" />
+        </Grid>
+
+        <TextBlock Grid.Row="4" Margin="0,6,0,0" Foreground="Firebrick" TextWrapping="Wrap"
+                   Text="⚠ パスワードを忘れると、暗号化したファイルは二度と元に戻せません(ツールの作者にも戻せません)" />
+
+        <DockPanel Grid.Row="5" Margin="0,10,0,0" LastChildFill="False">
+            <CheckBox DockPanel.Dock="Left" x:Name="checkBox_DeleteSource" Content="成功したら元ファイルを削除する" VerticalAlignment="Center"
+                      ToolTip="暗号化のときは、できたファイルを読み直して照合してから元ファイルを消す。復号のときは .enc ファイルを消す" ToolTipService.ShowDuration="15000" />
+            <Button DockPanel.Dock="Right" x:Name="button_Cancel" Content="キャンセル" Width="90" Height="28" Margin="6,0,0,0" IsEnabled="False" Click="button_Cancel_Click" />
+            <Button DockPanel.Dock="Right" x:Name="button_Decrypt" Content="復号" Width="90" Height="28" Margin="6,0,0,0" Click="button_Decrypt_Click" />
+            <Button DockPanel.Dock="Right" x:Name="button_Encrypt" Content="暗号化" Width="90" Height="28" Click="button_Encrypt_Click" />
+        </DockPanel>
+
+        <StackPanel Grid.Row="6" Margin="0,10,0,0">
+            <ProgressBar x:Name="progressBar" Height="16" Minimum="0" Maximum="1" />
+            <TextBlock x:Name="textBlock_Status" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" Text="待機中" />
+        </StackPanel>
+
+        <ListView Grid.Row="7" x:Name="listView_Results" Margin="0,8,0,0">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="結果" Width="70" DisplayMemberBinding="{Binding KindText}" />
+                    <GridViewColumn Header="ファイル" Width="300" DisplayMemberBinding="{Binding SourcePath}" />
+                    <GridViewColumn Header="出力先 / 理由" Width="300" DisplayMemberBinding="{Binding Detail}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </Grid>
+</Window>
