@@ -1,0 +1,7 @@
+<Application x:Class="ScreenSaver.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 引数(/s・/c・/p)で開く画面が変わるので StartupUri は使わず、App.xaml.cs の OnStartup で決める -->
+    <Application.Resources>
+    </Application.Resources>
+</Application>
