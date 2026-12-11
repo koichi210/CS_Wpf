@@ -75,6 +75,9 @@
     <Compile Include="InputValidator.cs" />
     <Compile Include="StreamUtil.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="..\..\_Common\Wpf\WpfListBoxEx.cs">
+      <Link>_Common\Wpf\WpfListBoxEx.cs</Link>
+    </Compile>
     <Compile Include="..\..\_Common\StcWpfExceptionGuard.cs">
       <Link>_Common\StcWpfExceptionGuard.cs</Link>
     </Compile>
