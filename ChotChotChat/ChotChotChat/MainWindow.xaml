@@ -1,7 +1,7 @@
 <Window x:Class="ChotChotChat.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ちょっと！ちょっとチャット！"
+        Title="ちょっと！ちょっとチャット！" Icon="ChotChotChat.ico"
         Width="356" Height="241"
         MinWidth="320" MinHeight="240"
         FontFamily="MS UI Gothic"

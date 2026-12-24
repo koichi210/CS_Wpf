@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ColorConvert"
         mc:Ignorable="d"
-        Title="ColorConvert" Height="223" Width="353">
+        Title="ColorConvert" Icon="ColorConvert.ico" Height="223" Width="353">
 
     <Window.Resources>
         <!--Marginは、左・上・右・下 の順-->

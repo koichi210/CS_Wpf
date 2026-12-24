@@ -1,7 +1,7 @@
 <Window x:Class="CubNotice.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="カブ隊 開催案内ツール" Height="640" Width="1000"
+        Title="カブ隊 開催案内ツール" Icon="CubNotice.ico" Height="640" Width="1000"
         Language="ja-JP" AllowDrop="True"
         DragOver="Window_DragOver" Drop="Window_Drop" Closing="Window_Closing">
     <DockPanel>

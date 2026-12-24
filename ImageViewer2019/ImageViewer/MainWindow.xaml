@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ImageViewer"
         mc:Ignorable="d"
-        Title="ImageViewer" Height="600" Width="960"
+        Title="ImageViewer" Icon="ImageViewer.ico" Height="600" Width="960"
         Loaded="WindowLoaded"
         Closing="WindowClosing">
 

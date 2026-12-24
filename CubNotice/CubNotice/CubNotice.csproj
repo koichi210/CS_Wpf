@@ -10,11 +10,16 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationIcon>CubNotice.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 画面の左上・タスクバーのアイコン(exeのアイコンは ApplicationIcon) -->
+    <Resource Include="CubNotice.ico" />
   </ItemGroup>
 
 </Project>
