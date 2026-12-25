@@ -2,7 +2,7 @@
 # <名前>.ico(9つの大きさ入り)と、確認用の <名前>.png(256x256)ができる。
 import math
 import sys
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 S = 1024  # 大きく描いて縮める(輪郭がなめらかになる)
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
@@ -207,6 +207,186 @@ ICONS = {
     "ImageViewer": image_viewer,
     "WebCamera": web_camera,
 }
+
+# ここから下は、部品サンプル(ComboBox など)のアイコン
+INK = (40, 46, 70, 255)
+GRAY = (200, 208, 224, 255)
+RED, ORANGE, YELLOW = (232, 74, 74, 255), (250, 150, 50, 255), (255, 210, 80, 255)
+GREEN, BLUE, PURPLE = (50, 180, 110, 255), (60, 120, 230, 255), (150, 90, 220, 255)
+
+
+def art(top, bottom, *layers):
+    """土台の色と、下から順に重ねる絵"""
+    def make():
+        img = tile(top, bottom)
+        for fn in layers:
+            layer(img, fn)
+        return img
+    return make
+
+
+def text(d, x, y, s, size, fill, font="consolab.ttf"):
+    """(x, y) を中心にした文字"""
+    d.text((x, y), s, font=ImageFont.truetype(font, size), fill=fill, anchor="mm")
+
+
+def box(d, x1, y1, x2, y2, fill, r=30, outline=None, width=0):
+    d.rounded_rectangle((x1, y1, x2, y2), radius=r, fill=fill, outline=outline, width=width)
+
+
+def window(d, x1, y1, x2, y2, bar=BLUE):
+    """題名の帯がついた窓"""
+    box(d, x1, y1, x2, y2, WHITE, 44)
+    box(d, x1, y1, x2, y1 + 120, bar, 44)
+    d.rectangle((x1, y1 + 70, x2, y1 + 120), fill=bar)
+    for i in range(3):
+        d.ellipse((x2 - 60 - i * 58, y1 + 42, x2 - 24 - i * 58, y1 + 78), fill=WHITE)
+
+
+def paper(d, x1, y1, x2, y2, rows=0, color=GRAY):
+    """文字の行が並んだ紙"""
+    box(d, x1, y1, x2, y2, WHITE, 44)
+    for i in range(rows):
+        y = y1 + (y2 - y1) * (i + 1) / (rows + 1)
+        box(d, x1 + 60, y - 18, x2 - (60 if i % 2 == 0 else 150), y + 18, color, 18)
+
+
+def arrow(d, x1, y1, x2, y2, fill, width=60, head=110):
+    """まっすぐな矢印"""
+    a = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    line(d, [(x1, y1), polar(x2, y2, head, a + 180)], width, fill)
+    d.polygon([(x2, y2), polar(x2, y2, head * 1.5, a + 150), polar(x2, y2, head * 1.5, a + 210)], fill=fill)
+
+
+def gear(d, cx, cy, r, fill, hole):
+    for i in range(8):
+        line(d, [(cx, cy), polar(cx, cy, r, i * 45)], int(r * .36), fill)
+    d.ellipse((cx - r * .78, cy - r * .78, cx + r * .78, cy + r * .78), fill=fill)
+    d.ellipse((cx - r * .34, cy - r * .34, cx + r * .34, cy + r * .34), fill=hole)
+
+
+def cells(d, x, y, w, h, gap, colors):
+    """横一列のます目"""
+    for i, c in enumerate(colors):
+        box(d, x + i * (w + gap), y, x + i * (w + gap) + w, y + h, c, 22)
+
+
+def tab_control(d):
+    box(d, 130, 200, 380, 400, WHITE, 40)
+    box(d, 400, 230, 630, 400, (190, 215, 250, 255), 40)
+    box(d, 650, 230, 880, 400, (150, 190, 240, 255), 40)
+    box(d, 130, 320, 894, 840, WHITE, 40)
+    for i, w in enumerate((800, 640, 720)):
+        box(d, 210, 430 + i * 120, w, 480 + i * 120, GRAY, 24)
+
+
+def combo_box(d):
+    box(d, 130, 200, 894, 390, WHITE, 44)
+    box(d, 700, 200, 894, 390, GREEN, 44)
+    d.polygon([(745, 260), (850, 260), (797, 340)], fill=WHITE)
+    text(d, 320, 292, "abc", 150, INK)
+
+
+def combo_list(d):
+    paper(d, 130, 440, 894, 850, 3)
+
+
+def data_grid(d):
+    box(d, 120, 160, 904, 864, WHITE, 50)
+    box(d, 120, 160, 904, 320, BLUE, 50)
+    d.rectangle((120, 260, 904, 330), fill=BLUE)
+    for y in (330, 508, 686):
+        d.rectangle((120, y, 904, y + 16), fill=GRAY)
+    for x in (380, 640):
+        d.rectangle((x, 160, x + 16, 864), fill=GRAY)
+    d.rectangle((396, 524, 640, 686), fill=YELLOW)
+
+
+def dock_panel(d):
+    box(d, 120, 130, 904, 290, YELLOW, 30)
+    box(d, 120, 320, 330, 704, ORANGE, 30)
+    box(d, 694, 320, 904, 704, GREEN, 30)
+    box(d, 120, 734, 904, 894, BLUE, 30)
+    box(d, 360, 320, 664, 704, WHITE, 30)
+
+
+def lightning(d):
+    d.polygon([(590, 100), (240, 570), (480, 570), (410, 924), (780, 420), (540, 420)], fill=YELLOW)
+
+
+def grid(d):
+    colors = (WHITE, YELLOW, (170, 220, 255, 255), GREEN, WHITE, ORANGE, (170, 220, 255, 255), RED, WHITE)
+    for i in range(3):
+        cells(d, 130, 130 + i * 264, 236, 236, 28, colors[i * 3:i * 3 + 3])
+
+
+def list_box(d):
+    box(d, 150, 130, 874, 894, WHITE, 50)
+    box(d, 150, 400, 874, 580, BLUE, 0)
+    for y, c in ((260, GRAY), (490, WHITE), (700, GRAY)):
+        box(d, 230, y - 28, 740, y + 28, c, 28)
+
+
+def list_view(d):
+    box(d, 120, 130, 904, 894, WHITE, 50)
+    for i, c in enumerate((RED, GREEN, BLUE)):
+        y = 260 + i * 252
+        box(d, 190, y - 80, 350, y + 80, c, 34)
+        box(d, 410, y - 60, 820, y - 16, INK, 22)
+        box(d, 410, y + 20, 700, y + 64, GRAY, 22)
+
+
+def funnel(d):
+    d.polygon([(440, 440), (944, 440), (764, 660), (764, 900), (620, 820), (620, 660)], fill=ORANGE)
+
+
+def resource(d):
+    d.polygon([(512, 120), (874, 300), (512, 480), (150, 300)], fill=YELLOW)
+    d.polygon([(150, 340), (490, 510), (490, 910), (150, 730)], fill=ORANGE)
+    d.polygon([(874, 340), (534, 510), (534, 910), (874, 730)], fill=RED)
+
+
+def database(d):
+    for y in (640, 440, 240):
+        d.ellipse((190, y + 80, 834, y + 280), fill=(90, 160, 230, 255))
+        d.rectangle((190, y, 834, y + 180), fill=(90, 160, 230, 255))
+        d.ellipse((190, y - 100, 834, y + 100), fill=WHITE)
+
+
+def floppy(d):
+    box(d, 150, 150, 874, 874, BLUE, 70)
+    box(d, 310, 150, 714, 400, GRAY, 20)
+    box(d, 580, 190, 664, 360, INK, 14)
+    box(d, 270, 520, 754, 874, WHITE, 20)
+
+
+def restore(d):
+    d.arc((380, 560, 640, 820), 300, 210, fill=GREEN, width=52)
+    x, y = polar(510, 690, 104, 300)
+    d.polygon([polar(x, y, 100, 205), polar(x, y, 86, 295), polar(x, y, 86, 115)], fill=GREEN)
+
+
+def text_box(d):
+    box(d, 110, 330, 914, 694, WHITE, 60, BLUE, 34)
+    text(d, 400, 512, "Aa", 280, INK)
+    line(d, [(660, 420), (660, 604)], 34, RED)
+
+
+ICONS.update({
+    "ComboBox": art((90, 190, 150), (30, 120, 100), combo_box, combo_list),
+    "DataGrid": art((110, 140, 200), (50, 70, 140), data_grid),
+    "DockPanel": art((90, 96, 130), (40, 44, 70), dock_panel),
+    "Event": art((130, 110, 220), (70, 50, 160), lightning),
+    "Grid": art((90, 110, 170), (40, 50, 110), grid),
+    "ListBox": art((110, 190, 220), (40, 110, 160), list_box),
+    "ListView": art((130, 140, 160), (70, 78, 100), list_view),
+    "ListViewFilter": art((110, 150, 220), (50, 70, 160), list_view, funnel),
+    "Resource": art((130, 170, 220), (60, 90, 160), resource),
+    "SQLite": art((60, 110, 170), (20, 50, 100), database),
+    "SaveRestore": art((150, 200, 240), (70, 120, 190), floppy, restore),
+    "TabControl": art((90, 140, 220), (40, 70, 160), tab_control),
+    "TextBox": art((130, 180, 230), (60, 100, 180), text_box),
+})
 
 if __name__ == "__main__":
     run(ICONS)

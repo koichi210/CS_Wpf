@@ -6,6 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SQLite"
         mc:Ignorable="d"
+        Icon="SQLite.ico"
         Title="MainWindow" Height="202" Width="294">
 
     <Grid>
