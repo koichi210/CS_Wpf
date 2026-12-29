@@ -1,6 +1,7 @@
 <Window x:Class="DivisionCoupling.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:stc="clr-namespace:StandardTemplate.Wpf"
         Title="ファイル分割"
         Icon="DivisionCoupling.ico"
         ResizeMode="CanMinimize"
@@ -29,7 +30,7 @@
         <TextBox x:Name="textBox_SplitFileName" Canvas.Left="26" Canvas.Top="44" Width="116" Height="21" />
         <Button x:Name="button_SplitBrowse" Content="参照" Canvas.Left="142" Canvas.Top="44" Width="33" Height="21" Click="button_SplitBrowse_Click" />
         <TextBlock Text="分割サイズ（KB）" TextAlignment="Center" Canvas.Left="26" Canvas.Top="69" Width="82" Height="12" />
-        <TextBox x:Name="textBox_Size" Canvas.Left="26" Canvas.Top="81" Width="86" Height="21"
+        <TextBox x:Name="textBox_Size" stc:NumberStep.Enabled="True" stc:NumberStep.Minimum="1" stc:NumberStep.Maximum="2097151" Canvas.Left="26" Canvas.Top="81" Width="86" Height="21"
                  InputMethod.IsInputMethodEnabled="False"
                  PreviewTextInput="textBox_Size_PreviewTextInput"
                  PreviewKeyDown="textBox_Size_PreviewKeyDown" />

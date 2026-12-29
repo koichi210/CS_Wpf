@@ -22,4 +22,8 @@
     <Resource Include="CubNotice.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\_Common\Wpf\WpfNumberStep.cs" Link="_Common\Wpf\WpfNumberStep.cs" />
+  </ItemGroup>
+
 </Project>

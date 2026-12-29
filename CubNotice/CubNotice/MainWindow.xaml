@@ -1,6 +1,7 @@
 <Window x:Class="CubNotice.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:stc="clr-namespace:StandardTemplate.Wpf"
         Title="カブ隊 開催案内ツール" Icon="CubNotice.ico" Height="640" Width="1000"
         Language="ja-JP" AllowDrop="True"
         DragOver="Window_DragOver" Drop="Window_Drop" Closing="Window_Closing">
@@ -17,7 +18,7 @@
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                         <Button x:Name="OpenPdfButton" Content="PDFを開く(_O)..." Padding="10,3" Margin="0,0,6,0" Click="OpenPdfButton_Click" />
                         <TextBlock Text="ページ" VerticalAlignment="Center" Margin="0,0,4,0" />
-                        <TextBox x:Name="PageNumberBox" Width="36" VerticalContentAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox x:Name="PageNumberBox" stc:NumberStep.Enabled="True" stc:NumberStep.Minimum="1" Width="36" VerticalContentAlignment="Center" Margin="0,0,12,0" />
                         <Button x:Name="PasteTextButton" Content="クリップボードの文字から取込(_V)" Padding="10,3" Margin="0,0,24,0" Click="PasteTextButton_Click"
                                 ToolTip="PDFから文字が取れない時用。PDFビューアでページの文字をコピーしてから押します。" />
                         <Button x:Name="DeleteRowButton" Content="選択行を削除(_D)" Padding="10,3" Margin="0,0,6,0" Click="DeleteRowButton_Click" />

@@ -57,6 +57,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="..\..\_Common\Wpf\WpfNumberStep.cs">
+      <Link>_Common\Wpf\WpfNumberStep.cs</Link>
+    </Compile>
     <Compile Include="FileSorter.cs" />
     <Compile Include="FolderPicker.cs" />
     <Compile Include="GammaCorrection.cs" />
